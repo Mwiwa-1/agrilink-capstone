@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../screens/add_listing_screen.dart';
 import '../services/api_service.dart';
 
 class ListingsView extends StatefulWidget {
@@ -27,6 +28,52 @@ class _ListingsViewState extends State<ListingsView> {
     setState(() {
       _future = _load();
     });
+  }
+
+  void _say(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _edit(Map<String, dynamic> item) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddListingScreen(listing: item),
+      ),
+    );
+    if (saved == true) _reload();
+  }
+
+  Future<void> _delete(Map<String, dynamic> item, String name) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete listing?'),
+        content: Text('Delete your $name listing? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final error = await ApiService.deleteListing(item['id'] as int);
+    if (!mounted) return;
+    if (error != null) {
+      _say(error);
+      return;
+    }
+    _say('Listing deleted');
+    _reload();
   }
 
   @override
@@ -64,10 +111,11 @@ class _ListingsViewState extends State<ListingsView> {
           child: ListView.builder(
             itemCount: listings.length,
             itemBuilder: (context, i) {
-              final item = listings[i];
+              final item = listings[i] as Map<String, dynamic>;
               final product = products[item['product_id']];
               final name = product?['name'] ?? 'Product';
               final unit = product?['unit'] ?? '';
+              final urgent = item['is_urgent'] == true;
               return Card(
                 margin: const EdgeInsets.all(8),
                 clipBehavior: Clip.antiAlias,
@@ -93,9 +141,26 @@ class _ListingsViewState extends State<ListingsView> {
                         'Price: ${item['price_per_unit']} per $unit',
                       ),
                       isThreeLine: true,
-                      trailing: item['is_urgent'] == true
-                          ? const Icon(Icons.warning, color: Colors.orange)
-                          : null,
+                      onTap: widget.mine ? () => _edit(item) : null,
+                      trailing: widget.mine
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (urgent)
+                                  const Icon(Icons.warning,
+                                      color: Colors.orange),
+                                IconButton(
+                                  icon: const Icon(Icons.delete,
+                                      color: Colors.red),
+                                  onPressed: () =>
+                                      _delete(item, name.toString()),
+                                ),
+                              ],
+                            )
+                          : (urgent
+                              ? const Icon(Icons.warning,
+                                  color: Colors.orange)
+                              : null),
                     ),
                   ],
                 ),

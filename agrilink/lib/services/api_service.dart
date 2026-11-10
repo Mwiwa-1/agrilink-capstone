@@ -85,6 +85,42 @@ class ApiService {
     }
   }
 
+  /// Returns null on success, or an error message.
+  static Future<String?> updateListing(
+      int listingId, Map<String, dynamic> data) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('$baseUrl/listings/$listingId'),
+            headers: await _headers(),
+            body: jsonEncode(data),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
+  /// Returns null on success, or an error message.
+  static Future<String?> deleteListing(int listingId) async {
+    try {
+      final response = await http
+          .delete(
+            Uri.parse('$baseUrl/listings/$listingId'),
+            headers: await _headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return null;
+      }
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
   /// Works out the real image type from the file's first bytes.
   static MediaType? _imageType(List<int> b) {
     if (b.length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) {

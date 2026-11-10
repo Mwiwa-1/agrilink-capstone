@@ -4,7 +4,10 @@ import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 
 class AddListingScreen extends StatefulWidget {
-  const AddListingScreen({super.key});
+  /// Pass an existing listing to edit it. Leave null to add a new one.
+  final Map<String, dynamic>? listing;
+
+  const AddListingScreen({super.key, this.listing});
 
   @override
   State<AddListingScreen> createState() => _AddListingScreenState();
@@ -26,10 +29,35 @@ class _AddListingScreenState extends State<AddListingScreen> {
   bool _urgent = false;
   bool _saving = false;
 
+  bool get _isEdit => widget.listing != null;
+
+  String _numText(dynamic v) {
+    if (v == null) return '';
+    if (v is num && v == v.roundToDouble()) return v.toInt().toString();
+    return v.toString();
+  }
+
   @override
   void initState() {
     super.initState();
     _productsFuture = ApiService.getProducts();
+
+    final l = widget.listing;
+    if (l != null) {
+      _productId = l['product_id'] as int?;
+      _quantity.text = _numText(l['quantity']);
+      _price.text = _numText(l['price_per_unit']);
+      _minOrder.text = _numText(l['min_order_qty']);
+      _location.text = (l['location'] ?? '').toString();
+      _description.text = (l['description'] ?? '').toString();
+      _urgent = l['is_urgent'] == true;
+      if (l['harvest_date'] != null) {
+        _harvestDate = DateTime.tryParse(l['harvest_date'].toString());
+      }
+      if (l['best_before'] != null) {
+        _bestBefore = DateTime.tryParse(l['best_before'].toString());
+      }
+    }
   }
 
   @override
@@ -48,7 +76,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: now,
+      initialDate: (harvest ? _harvestDate : _bestBefore) ?? now,
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 3),
     );
@@ -113,19 +141,31 @@ class _AddListingScreenState extends State<AddListingScreen> {
     if (_harvestDate != null) data['harvest_date'] = _fmt(_harvestDate!);
     if (_bestBefore != null) data['best_before'] = _fmt(_bestBefore!);
 
-    final result = await ApiService.createListing(data);
-    if (!mounted) return;
-
-    if (result.containsKey('error')) {
-      setState(() => _saving = false);
-      _say(result['error'] as String);
-      return;
+    int listingId;
+    if (_isEdit) {
+      listingId = widget.listing!['id'] as int;
+      final error = await ApiService.updateListing(listingId, data);
+      if (!mounted) return;
+      if (error != null) {
+        setState(() => _saving = false);
+        _say(error);
+        return;
+      }
+    } else {
+      final result = await ApiService.createListing(data);
+      if (!mounted) return;
+      if (result.containsKey('error')) {
+        setState(() => _saving = false);
+        _say(result['error'] as String);
+        return;
+      }
+      listingId = result['id'] as int;
     }
 
     String? photoError;
     if (_photo != null) {
       photoError = await ApiService.uploadListingImage(
-        result['id'] as int,
+        listingId,
         _photo!.path,
       );
       if (!mounted) return;
@@ -141,7 +181,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Listing')),
+      appBar: AppBar(title: Text(_isEdit ? 'Edit Listing' : 'Add Listing')),
       body: FutureBuilder<List<dynamic>>(
         future: _productsFuture,
         builder: (context, snapshot) {
@@ -252,7 +292,9 @@ class _AddListingScreenState extends State<AddListingScreen> {
                   onChanged: (v) => setState(() => _urgent = v),
                 ),
                 const SizedBox(height: 8),
-                const Text('Photo (optional)'),
+                Text(_isEdit
+                    ? 'New photo (optional, replaces the old one)'
+                    : 'Photo (optional)'),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -299,7 +341,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Save Listing'),
+                      : Text(_isEdit ? 'Save Changes' : 'Save Listing'),
                 ),
               ],
             ),
