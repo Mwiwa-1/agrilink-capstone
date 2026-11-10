@@ -1,21 +1,23 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+import 'token_storage.dart';
 
 class ApiService {
-  
+  // USB bridge: adb reverse tcp:8000 tcp:8000
   static const String baseUrl = 'http://127.0.0.1:8000';
 
-  static Future<Map<String, dynamic>?> login(String email, String password) async {
+  static String imageUrl(String path) => '$baseUrl$path';
+
+  static Future<Map<String, dynamic>?> login(
+      String email, String password) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/auth/login'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
+        body: jsonEncode({'email': email, 'password': password}),
       );
-
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
@@ -25,6 +27,120 @@ class ApiService {
     } catch (e) {
       print('Error connecting to server: $e');
       return null;
+    }
+  }
+
+  static Future<Map<String, String>> _headers() async {
+    final token = await TokenStorage.getToken();
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+  }
+
+  static String _errorMessage(http.Response r) {
+    try {
+      final detail = jsonDecode(r.body)['detail'];
+      if (detail is String) return detail;
+      if (detail is List && detail.isNotEmpty) {
+        return detail.first['msg'].toString();
+      }
+    } catch (_) {}
+    return 'Server error ${r.statusCode}';
+  }
+
+  static Future<List<dynamic>> _getList(String path) async {
+    final response = await http
+        .get(Uri.parse('$baseUrl$path'), headers: await _headers())
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception('Server error ${response.statusCode}');
+  }
+
+  static Future<List<dynamic>> getListings() => _getList('/listings');
+
+  static Future<List<dynamic>> getMyListings() => _getList('/listings/mine');
+
+  static Future<List<dynamic>> getProducts() => _getList('/products');
+
+  /// Success: {'id': newListingId}. Failure: {'error': 'message'}.
+  static Future<Map<String, dynamic>> createListing(
+      Map<String, dynamic> data) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/listings'),
+            headers: await _headers(),
+            body: jsonEncode(data),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) {
+        return {'id': jsonDecode(response.body)['id']};
+      }
+      return {'error': _errorMessage(response)};
+    } catch (e) {
+      return {'error': "Can't reach the server."};
+    }
+  }
+
+  /// Works out the real image type from the file's first bytes.
+  static MediaType? _imageType(List<int> b) {
+    if (b.length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) {
+      return MediaType('image', 'jpeg');
+    }
+    if (b.length > 8 &&
+        b[0] == 0x89 &&
+        b[1] == 0x50 &&
+        b[2] == 0x4E &&
+        b[3] == 0x47) {
+      return MediaType('image', 'png');
+    }
+    if (b.length > 12 &&
+        b[0] == 0x52 &&
+        b[1] == 0x49 &&
+        b[2] == 0x46 &&
+        b[3] == 0x46 &&
+        b[8] == 0x57 &&
+        b[9] == 0x45 &&
+        b[10] == 0x42 &&
+        b[11] == 0x50) {
+      return MediaType('image', 'webp');
+    }
+    return null;
+  }
+
+  /// Returns null on success, or an error message.
+  static Future<String?> uploadListingImage(
+      int listingId, String filePath) async {
+    try {
+      final bytes = await File(filePath).readAsBytes();
+      final type = _imageType(bytes);
+      if (type == null) {
+        return 'Please choose a JPG, PNG or WEBP photo.';
+      }
+      final ext = type.subtype == 'jpeg' ? 'jpg' : type.subtype;
+
+      final token = await TokenStorage.getToken();
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl/listings/$listingId/image'),
+      );
+      request.headers['Authorization'] = 'Bearer $token';
+      request.files.add(http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: 'photo.$ext',
+        contentType: type,
+      ));
+      final streamed =
+          await request.send().timeout(const Duration(seconds: 30));
+      final response = await http.Response.fromStream(streamed);
+      if (response.statusCode == 200) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Couldn't upload the photo.";
     }
   }
 }

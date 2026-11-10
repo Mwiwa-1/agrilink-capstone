@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/token_storage.dart';
 import 'login_screen.dart';
+import '../widgets/listings_view.dart';
 
 class BuyerHomeScreen extends StatelessWidget {
   const BuyerHomeScreen({super.key});
@@ -27,7 +28,7 @@ class BuyerHomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(child: Text('Welcome, Buyer!')),
+      body: const ListingsView(),
     );
   }
 }
