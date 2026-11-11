@@ -3,10 +3,17 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'token_storage.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiService {
-  // USB bridge: adb reverse tcp:8000 tcp:8000
-  static const String baseUrl = 'http://127.0.0.1:8000';
+  
+  static const String _usbUrl = 'http://127.0.0.1:8000';
+  static const String _ngrokUrl = 'https://unleveled-remark-safehouse.ngrok-free.dev';
+
+  static const String baseUrl = kReleaseMode ? _ngrokUrl : _usbUrl;
+  static const Map<String, String> _ngrok = {
+    'ngrok-skip-browser-warning': 'true',
+  };
 
   static String imageUrl(String path) => '$baseUrl$path';
 
@@ -15,13 +22,16 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/auth/login'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          ..._ngrok,
+        },
         body: jsonEncode({'email': email, 'password': password}),
       );
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        print('Login failed: ${response.body}');
+        print('Login failed: ${response.statusCode} ${response.body}');
         return null;
       }
     } catch (e) {
@@ -30,11 +40,32 @@ class ApiService {
     }
   }
 
+  /// Returns null on success, or an error message.
+  static Future<String?> register(Map<String, dynamic> data) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/auth/register'),
+            headers: {
+              'Content-Type': 'application/json',
+              ..._ngrok,
+            },
+            body: jsonEncode(data),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
   static Future<Map<String, String>> _headers() async {
     final token = await TokenStorage.getToken();
     return {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
+      ..._ngrok,
     };
   }
 
@@ -164,6 +195,7 @@ class ApiService {
         Uri.parse('$baseUrl/listings/$listingId/image'),
       );
       request.headers['Authorization'] = 'Bearer $token';
+      request.headers.addAll(_ngrok);
       request.files.add(http.MultipartFile.fromBytes(
         'file',
         bytes,
