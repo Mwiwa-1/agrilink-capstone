@@ -1,16 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'token_storage.dart';
-import 'package:flutter/foundation.dart';
 
 class ApiService {
-  
+  // Debug (flutter run over USB) uses the bridge.
+  // Release (the APK for friends) uses the ngrok link.
   static const String _usbUrl = 'http://127.0.0.1:8000';
-  static const String _ngrokUrl = 'https://unleveled-remark-safehouse.ngrok-free.dev';
+  static const String _ngrokUrl =
+      'https://unleveled-remake-safehouse.ngrok-free.dev';
 
   static const String baseUrl = kReleaseMode ? _ngrokUrl : _usbUrl;
+
   static const Map<String, String> _ngrok = {
     'ngrok-skip-browser-warning': 'true',
   };
@@ -95,6 +98,61 @@ class ApiService {
   static Future<List<dynamic>> getMyListings() => _getList('/listings/mine');
 
   static Future<List<dynamic>> getProducts() => _getList('/products');
+
+  // ---------- Orders ----------
+
+  static Future<List<dynamic>> getMyOrders() => _getList('/orders/mine');
+
+  static Future<List<dynamic>> getReceivedOrders() =>
+      _getList('/orders/received');
+
+  /// Success: {'id': newOrderId}. Failure: {'error': 'message'}.
+  static Future<Map<String, dynamic>> placeOrder(
+      int listingId, double quantity) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/orders'),
+            headers: await _headers(),
+            body: jsonEncode({'listing_id': listingId, 'quantity': quantity}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) {
+        return {'id': jsonDecode(response.body)['id']};
+      }
+      return {'error': _errorMessage(response)};
+    } catch (e) {
+      return {'error': "Can't reach the server."};
+    }
+  }
+
+  /// Shared helper for the order PUT actions.
+  /// Returns null on success, or an error message.
+  static Future<String?> _orderAction(int orderId, String action) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('$baseUrl/orders/$orderId/$action'),
+            headers: await _headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
+  static Future<String?> cancelOrder(int orderId) =>
+      _orderAction(orderId, 'cancel');
+
+  static Future<String?> acceptOrder(int orderId) =>
+      _orderAction(orderId, 'accept');
+
+  static Future<String?> rejectOrder(int orderId) =>
+      _orderAction(orderId, 'reject');
+
+  // ---------- Listings ----------
 
   /// Success: {'id': newListingId}. Failure: {'error': 'message'}.
   static Future<Map<String, dynamic>> createListing(

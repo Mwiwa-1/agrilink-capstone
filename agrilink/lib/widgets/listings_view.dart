@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../screens/add_listing_screen.dart';
+import '../screens/listing_detail_screen.dart';
 import '../services/api_service.dart';
 
 class ListingsView extends StatefulWidget {
@@ -44,6 +45,21 @@ class _ListingsViewState extends State<ListingsView> {
       ),
     );
     if (saved == true) _reload();
+  }
+
+  Future<void> _openDetail(
+      Map<String, dynamic> item, String name, String unit) async {
+    final ordered = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ListingDetailScreen(
+          listing: item,
+          productName: name,
+          unit: unit,
+        ),
+      ),
+    );
+    if (ordered == true) _reload();
   }
 
   Future<void> _delete(Map<String, dynamic> item, String name) async {
@@ -141,7 +157,10 @@ class _ListingsViewState extends State<ListingsView> {
                         'Price: ${item['price_per_unit']} per $unit',
                       ),
                       isThreeLine: true,
-                      onTap: widget.mine ? () => _edit(item) : null,
+                      onTap: widget.mine
+                          ? () => _edit(item)
+                          : () => _openDetail(
+                              item, name.toString(), unit.toString()),
                       trailing: widget.mine
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
