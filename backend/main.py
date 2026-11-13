@@ -93,6 +93,36 @@ def get_farmer(
         raise HTTPException(status_code=404, detail="Farmer not found")
     return farmer
 
+@app.get("/buyers/{id}", response_model=schemas.BuyerPublic)
+def get_buyer(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """GET /buyers/{id}: a farmer sees the contact of a buyer who ordered from them."""
+    if current_user.role not in ("farmer", "admin"):
+        raise HTTPException(status_code=403, detail="Only farmers can view buyer contacts")
+
+    if current_user.role == "farmer":
+        has_order = (
+            db.query(models.Order)
+            .join(models.ProduceListing, models.Order.listing_id == models.ProduceListing.id)
+            .filter(models.Order.buyer_id == id, models.ProduceListing.farmer_id == current_user.id)
+            .first()
+        )
+        if not has_order:
+            raise HTTPException(status_code=403, detail="This buyer has not ordered from you")
+
+    buyer = (
+        db.query(models.User)
+        .filter(models.User.id == id, models.User.role == "buyer")
+        .first()
+    )
+    if not buyer:
+        raise HTTPException(status_code=404, detail="Buyer not found")
+    return buyer
+
+
 
 # ------------------------------------------------------------- PRODUCTS
 @app.get("/products", response_model=list[schemas.ProductOut])

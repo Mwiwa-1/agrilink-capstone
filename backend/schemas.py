@@ -41,6 +41,16 @@ class FarmerPublic(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class BuyerPublic(BaseModel):
+    """What a farmer may see about a buyer who ordered from them .no email."""
+    id: int
+    full_name: str
+    phone: str
+    district: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
@@ -188,3 +198,4 @@ ProductOut.model_rebuild()
 OrderOut.model_rebuild()
 MessageOut.model_rebuild()
 AdvisoryOut.model_rebuild()
+BuyerPublic.model_rebuild()

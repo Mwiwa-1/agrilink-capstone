@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 
 class ReceivedOrdersScreen extends StatefulWidget {
@@ -12,11 +13,20 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
   late Future<List<List<dynamic>>> _future;
   bool _busy = false;
 
-  Future<List<List<dynamic>>> _load() => Future.wait([
-        ApiService.getReceivedOrders(),
-        ApiService.getMyListings(),
-        ApiService.getProducts(),
-      ]);
+  /// Loads orders, listings and products, then the contact of
+  /// each buyer who ordered (one call per buyer, no repeats).
+  Future<List<List<dynamic>>> _load() async {
+    final results = await Future.wait([
+      ApiService.getReceivedOrders(),
+      ApiService.getMyListings(),
+      ApiService.getProducts(),
+    ]);
+    final buyerIds = <int>{
+      for (final o in results[0]) o['buyer_id'] as int,
+    };
+    final buyers = await Future.wait(buyerIds.map(ApiService.getBuyer));
+    return [...results, buyers];
+  }
 
   @override
   void initState() {
@@ -34,6 +44,12 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+
+  Future<void> _call(String phone) async {
+    final uri = Uri(scheme: 'tel', path: phone);
+    final ok = await launchUrl(uri);
+    if (!ok && mounted) _say("Can't open the phone app.");
   }
 
   Future<void> _answer(int orderId, bool accept) async {
@@ -122,6 +138,11 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
           final products = {
             for (final p in snapshot.data![2]) p['id']: p,
           };
+          // Only buyers that loaded fine have an 'id' (failures have 'error').
+          final buyers = {
+            for (final b in snapshot.data![3])
+              if (b['id'] != null) b['id']: b,
+          };
 
           if (orders.isEmpty) {
             return const Center(child: Text('No orders yet.'));
@@ -146,6 +167,11 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
                     date.length >= 10 ? date.substring(0, 10) : date;
                 final total =
                     double.tryParse('${order['total_price']}') ?? 0;
+
+                final buyer = buyers[order['buyer_id']];
+                final buyerName = buyer?['full_name'];
+                final buyerPhone = buyer?['phone'];
+                final buyerDistrict = buyer?['district'];
 
                 return Card(
                   margin: const EdgeInsets.all(8),
@@ -180,6 +206,41 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
                         Text('Total: ${total.toStringAsFixed(2)}'),
                         Text('Ordered: $shortDate',
                             style: const TextStyle(color: Colors.grey)),
+                        const Divider(height: 20),
+
+                        // Buyer contact
+                        if (buyer == null)
+                          const Text('Buyer contact unavailable.',
+                              style: TextStyle(color: Colors.grey))
+                        else
+                          Row(
+                            children: [
+                              const Icon(Icons.person,
+                                  color: Color(0xFF2E7D32)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text('$buyerName',
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold)),
+                                    if (buyerDistrict != null)
+                                      Text('$buyerDistrict'),
+                                    Text('$buyerPhone'),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => _call('$buyerPhone'),
+                                icon: const Icon(Icons.call),
+                                color: const Color(0xFF2E7D32),
+                                tooltip: 'Call buyer',
+                              ),
+                            ],
+                          ),
+
                         if (status == 'pending')
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
