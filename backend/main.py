@@ -75,6 +75,24 @@ def login(data: schemas.LoginRequest, db: Session = Depends(get_db)):
 def me(current_user: models.User = Depends(auth.get_current_user)):
     return current_user
 
+@app.get("/farmers/{id}", response_model=schemas.FarmerPublic)
+def get_farmer(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user),
+):
+    """GET /farmers/{id}: a buyer (or admin) sees a farmer's contact details."""
+    if current_user.role not in ("buyer", "admin"):
+        raise HTTPException(status_code=403, detail="Only buyers can view farmer contacts")
+    farmer = (
+        db.query(models.User)
+        .filter(models.User.id == id, models.User.role == "farmer")
+        .first()
+    )
+    if not farmer:
+        raise HTTPException(status_code=404, detail="Farmer not found")
+    return farmer
+
 
 # ------------------------------------------------------------- PRODUCTS
 @app.get("/products", response_model=list[schemas.ProductOut])

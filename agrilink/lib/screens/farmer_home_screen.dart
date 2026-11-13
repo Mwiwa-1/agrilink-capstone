@@ -3,6 +3,7 @@ import '../services/token_storage.dart';
 import '../widgets/listings_view.dart';
 import 'add_listing_screen.dart';
 import 'login_screen.dart';
+import 'received_orders_screen.dart';
 
 class FarmerHomeScreen extends StatefulWidget {
   const FarmerHomeScreen({super.key});
@@ -34,12 +35,27 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     }
   }
 
+  Future<void> _openOrders() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ReceivedOrdersScreen()),
+    );
+    // Accepting an order lowers the listing quantity, so refresh the list.
+    if (!mounted) return;
+    setState(() => _refresh++);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Listings'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'Received Orders',
+            onPressed: _openOrders,
+          ),
           IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
         ],
       ),
@@ -52,3 +68,4 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     );
   }
 }
+

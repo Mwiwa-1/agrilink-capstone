@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 
 class ListingDetailScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class ListingDetailScreen extends StatefulWidget {
 
 class _ListingDetailScreenState extends State<ListingDetailScreen> {
   final _qtyController = TextEditingController();
+  late Future<Map<String, dynamic>> _farmerFuture;
   bool _busy = false;
   String? _error;
 
@@ -30,6 +32,21 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       double.tryParse('${widget.listing['price_per_unit']}') ?? 0;
 
   double? get _enteredQty => double.tryParse(_qtyController.text.trim());
+
+  @override
+  void initState() {
+    super.initState();
+    _farmerFuture = _loadFarmer();
+  }
+
+  Future<Map<String, dynamic>> _loadFarmer() =>
+      ApiService.getFarmer(widget.listing['farmer_id'] as int);
+
+  void _retryFarmer() {
+    setState(() {
+      _farmerFuture = _loadFarmer();
+    });
+  }
 
   @override
   void dispose() {
@@ -80,6 +97,18 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     Navigator.pop(context, true);
   }
 
+  Future<void> _call(String phone) async {
+    bool opened = false;
+    try {
+      opened = await launchUrl(Uri(scheme: 'tel', path: phone));
+    } catch (_) {}
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open the phone app. Number: $phone')),
+      );
+    }
+  }
+
   Widget _row(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -92,6 +121,72 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           ),
           Expanded(child: Text(value)),
         ],
+      ),
+    );
+  }
+
+  Widget _sellerCard() {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: FutureBuilder<Map<String, dynamic>>(
+          future: _farmerFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(
+                height: 48,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final data = snapshot.data;
+            if (snapshot.hasError || data == null || data['error'] != null) {
+              return Row(
+                children: [
+                  const Expanded(
+                    child: Text("Couldn't load the seller's contact."),
+                  ),
+                  TextButton(
+                    onPressed: _retryFarmer,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              );
+            }
+            final name = '${data['full_name'] ?? ''}';
+            final phone = '${data['phone'] ?? ''}';
+            final district = '${data['district'] ?? ''}';
+            return Row(
+              children: [
+                const Icon(Icons.person, size: 36, color: Color(0xFF2E7D32)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Seller',
+                          style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      Text(name,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      if (district.isNotEmpty) Text(district),
+                      Text(phone),
+                    ],
+                  ),
+                ),
+                ElevatedButton.icon(
+                  onPressed: phone.isEmpty ? null : () => _call(phone),
+                  icon: const Icon(Icons.call),
+                  label: const Text('Call'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2E7D32),
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -131,6 +226,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             if (item['harvest_date'] != null)
               _row('Harvest date', '${item['harvest_date']}'),
             if (description.isNotEmpty) _row('About', description),
+            const SizedBox(height: 16),
+            _sellerCard(),
             const SizedBox(height: 24),
             TextField(
               controller: _qtyController,

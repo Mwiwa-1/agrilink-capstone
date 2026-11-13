@@ -99,6 +99,27 @@ class ApiService {
 
   static Future<List<dynamic>> getProducts() => _getList('/products');
 
+  // ---------- Farmers ----------
+
+  /// Success: the farmer map (id, full_name, phone, district).
+  /// Failure: {'error': 'message'}.
+  static Future<Map<String, dynamic>> getFarmer(int farmerId) async {
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/farmers/$farmerId'),
+            headers: await _headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+      return {'error': _errorMessage(response)};
+    } catch (e) {
+      return {'error': "Can't reach the server."};
+    }
+  }
+
   // ---------- Orders ----------
 
   static Future<List<dynamic>> getMyOrders() => _getList('/orders/mine');

@@ -31,6 +31,16 @@ class UserOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class FarmerPublic(BaseModel):
+    """What a buyer may see about a farmer. No email."""
+    id: int
+    full_name: str
+    phone: str
+    district: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
@@ -173,6 +183,7 @@ class AdvisoryOut(BaseModel):
 # Force Pydantic to rebuild the models for Python 3.14
 ListingOut.model_rebuild()
 UserOut.model_rebuild()
+FarmerPublic.model_rebuild()
 ProductOut.model_rebuild()
 OrderOut.model_rebuild()
 MessageOut.model_rebuild()
