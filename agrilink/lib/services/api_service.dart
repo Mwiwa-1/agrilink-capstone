@@ -1,9 +1,19 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'token_storage.dart';
+
+/// An error with a message that is safe to show to the user.
+class ApiError implements Exception {
+  final String message;
+  ApiError(this.message);
+
+  @override
+  String toString() => message;
+}
 
 class ApiService {
   // Debug (flutter run over USB) uses the bridge.
@@ -19,6 +29,15 @@ class ApiService {
   };
 
   static String imageUrl(String path) => '$baseUrl$path';
+
+  /// Turns any error from a list call into a plain message for the screen.
+  static String friendlyError(Object e) {
+    if (e is ApiError) return e.message;
+    if (e is TimeoutException) {
+      return 'The server is taking too long. Try again.';
+    }
+    return "Can't reach the server. Check your connection.";
+  }
 
   /// Success: the login map (access_token and user).
   /// Failure: {'error': 'message'} saying why.
@@ -93,6 +112,8 @@ class ApiService {
     return 'Server error ${r.statusCode}';
   }
 
+  /// Gets a list. On failure it throws an ApiError with a plain message
+  /// (or a timeout / connection error that friendlyError understands).
   static Future<List<dynamic>> _getList(String path) async {
     final response = await http
         .get(Uri.parse('$baseUrl$path'), headers: await _headers())
@@ -100,7 +121,16 @@ class ApiService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     }
-    throw Exception('Server error ${response.statusCode}');
+    if (response.statusCode == 401) {
+      throw ApiError('Your session expired. Please log in again.');
+    }
+    if (response.statusCode == 403) {
+      throw ApiError("You don't have access to this.");
+    }
+    if (response.statusCode >= 500) {
+      throw ApiError('Server problem (${response.statusCode}). Try again.');
+    }
+    throw ApiError(_errorMessage(response));
   }
 
   static Future<List<dynamic>> getListings() => _getList('/listings');
@@ -130,6 +160,8 @@ class ApiService {
     }
   }
 
+  // ---------- Buyers ----------
+
   /// Success: the buyer map (id, full_name, phone, district).
   /// Failure: {'error': 'message'}.
   static Future<Map<String, dynamic>> getBuyer(int buyerId) async {
@@ -148,7 +180,6 @@ class ApiService {
       return {'error': "Can't reach the server."};
     }
   }
-
 
   // ---------- Orders ----------
 

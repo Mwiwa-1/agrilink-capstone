@@ -119,7 +119,11 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text("Can't reach the server."),
+                  Text(
+                    ApiService.friendlyError(snapshot.error!),
+                    textAlign: TextAlign.center,
+                  ),
+                  
                   const SizedBox(height: 12),
                   ElevatedButton(
                     onPressed: _reload,

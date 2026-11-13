@@ -102,16 +102,22 @@ class _ListingsViewState extends State<ListingsView> {
         }
         if (snapshot.hasError) {
           return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text("Can't reach the server."),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: _reload,
-                  child: const Text('Retry'),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    ApiService.friendlyError(snapshot.error!),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: _reload,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
             ),
           );
         }
