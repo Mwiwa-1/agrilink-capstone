@@ -20,26 +20,36 @@ class ApiService {
 
   static String imageUrl(String path) => '$baseUrl$path';
 
-  static Future<Map<String, dynamic>?> login(
+  /// Success: the login map (access_token and user).
+  /// Failure: {'error': 'message'} saying why.
+  static Future<Map<String, dynamic>> login(
       String email, String password) async {
     try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/auth/login'),
-        headers: {
-          'Content-Type': 'application/json',
-          ..._ngrok,
-        },
-        body: jsonEncode({'email': email, 'password': password}),
-      );
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/auth/login'),
+            headers: {
+              'Content-Type': 'application/json',
+              ..._ngrok,
+            },
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        print('Login failed: ${response.statusCode} ${response.body}');
-        return null;
+        return jsonDecode(response.body) as Map<String, dynamic>;
       }
+      if (response.statusCode == 400 || response.statusCode == 401) {
+        return {'error': 'Wrong email or password.'};
+      }
+      if (response.statusCode == 403) {
+        return {'error': 'This account is suspended. Contact the admin.'};
+      }
+      if (response.statusCode == 422) {
+        return {'error': 'Please enter a valid email and password.'};
+      }
+      return {'error': 'Server problem (${response.statusCode}). Try again.'};
     } catch (e) {
-      print('Error connecting to server: $e');
-      return null;
+      return {'error': "Can't reach the server. Check your connection."};
     }
   }
 

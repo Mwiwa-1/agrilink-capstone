@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
-import 'register_screen.dart'; 
+import 'register_screen.dart';
 import '../services/token_storage.dart';
 import 'farmer_home_screen.dart';
 import 'buyer_home_screen.dart';
@@ -24,7 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black), // Makes the back arrow black
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -38,7 +38,10 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 'AgriLink',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
+                style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2E7D32)),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -69,7 +72,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   prefixIcon: const Icon(Icons.lock),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off),
+                    icon: Icon(_obscurePassword
+                        ? Icons.visibility
+                        : Icons.visibility_off),
                     onPressed: () {
                       setState(() {
                         _obscurePassword = !_obscurePassword;
@@ -83,65 +88,65 @@ class _LoginScreenState extends State<LoginScreen> {
               // Login Button
               ElevatedButton(
                 onPressed: () async {
-                  
-                  print('Attempting login...');
-
                   final result = await ApiService.login(
                     _emailController.text.trim(),
                     _passwordController.text,
                   );
 
-                  if (result != null) {
-                    final token = result['access_token'];
-                    final role = result['user']['role'];
-                    await TokenStorage.save(token, role);
-                    print('Saved. Role: $role');
-                    if (!context.mounted) return;
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder:(_) => role == 'farmer'
-                        ? const FarmerHomeScreen()
-                        : const BuyerHomeScreen(),
-                      ),
-                    );
+                  if (!context.mounted) return;
 
-                  } else {
-
+                  // Failure: show the exact reason from ApiService.
+                  if (result.containsKey('error')) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Login failed. Check your email/password or server.')),
+                      SnackBar(content: Text(result['error'].toString())),
                     );
+                    return;
                   }
+
+                  // Success: save token and role, then go to the right home.
+                  final token = result['access_token'];
+                  final role = result['user']['role'];
+                  await TokenStorage.save(token, role);
+                  if (!context.mounted) return;
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => role == 'farmer'
+                          ? const FarmerHomeScreen()
+                          : const BuyerHomeScreen(),
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2E7D32),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
                 child: const Text('Login', style: TextStyle(fontSize: 18)),
               ),
               const SizedBox(height: 16),
 
-              // Register Link (Updated to be green, underlined, and clickable)
+              // Register Link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text("Don't have an account? "),
                   TextButton(
                     onPressed: () {
-                      // This navigates to the Register Screen
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const RegisterScreen()),
+                        MaterialPageRoute(
+                            builder: (context) => const RegisterScreen()),
                       );
                     },
                     child: const Text(
                       'Register here',
                       style: TextStyle(
-                        color: Color(0xFF2E7D32), // Green color
+                        color: Color(0xFF2E7D32),
                         fontWeight: FontWeight.bold,
-                        decoration: TextDecoration.underline, // Underline like a link
+                        decoration: TextDecoration.underline,
                       ),
                     ),
                   ),
