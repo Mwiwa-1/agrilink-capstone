@@ -141,6 +141,50 @@ class ApiService {
 
   static Future<List<dynamic>> getAdvisory() => _getList('/advisory');
 
+  // ---------- Messages ----------
+
+  static Future<List<dynamic>> getInbox() => _getList('/messages/inbox');
+
+  static Future<List<dynamic>> getConversation(int userId) =>
+      _getList('/messages/with/$userId');
+
+  /// Returns null on success, or an error message.
+  static Future<String?> sendMessage(
+      int receiverId, String body, int? listingId) async {
+    try {
+      final data = <String, dynamic>{'receiver_id': receiverId, 'body': body};
+      if (listingId != null) data['listing_id'] = listingId;
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/messages'),
+            headers: await _headers(),
+            body: jsonEncode(data),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
+  /// Success: the current user map (id, full_name, role...).
+  /// Failure: {'error': 'message'}.
+  static Future<Map<String, dynamic>> getMe() async {
+    try {
+      final response = await http
+          .get(Uri.parse('$baseUrl/users/me'), headers: await _headers())
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+      return {'error': _errorMessage(response)};
+    } catch (e) {
+      return {'error': "Can't reach the server."};
+    }
+  }
+
+
   // ---------- Farmers ----------
 
   /// Success: the farmer map (id, full_name, phone, district).

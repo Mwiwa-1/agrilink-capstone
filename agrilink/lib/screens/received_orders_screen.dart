@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
+import 'chat_screen.dart';
 
 class ReceivedOrdersScreen extends StatefulWidget {
   const ReceivedOrdersScreen({super.key});
@@ -241,9 +242,29 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
                                 icon: const Icon(Icons.call),
                                 color: const Color(0xFF2E7D32),
                                 tooltip: 'Call buyer',
+                                
                               ),
+                              IconButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ChatScreen(
+                                        otherUserId: order['buyer_id'] as int,
+                                        otherName: '$buyerName',
+                                        listingId: order['listing_id'] as int,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.chat),
+                                color: const Color(0xFF2E7D32),
+                                tooltip: 'Message buyer',
+                              ),
+
                             ],
                           ),
+
 
                         if (status == 'pending')
                           Padding(

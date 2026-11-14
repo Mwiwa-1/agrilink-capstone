@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
+import 'chat_screen.dart';
 
 class ListingDetailScreen extends StatefulWidget {
   final Map<String, dynamic> listing;
@@ -228,6 +229,24 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             if (description.isNotEmpty) _row('About', description),
             const SizedBox(height: 16),
             _sellerCard(),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(
+                      otherUserId: widget.listing['farmer_id'] as int,
+                      otherName: 'Seller',
+                      listingId: widget.listing['id'] as int,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.chat),
+              label: const Text('Message seller'),
+            ),
+
             const SizedBox(height: 24),
             TextField(
               controller: _qtyController,
