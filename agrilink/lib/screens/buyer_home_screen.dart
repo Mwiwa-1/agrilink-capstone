@@ -3,6 +3,7 @@ import '../services/token_storage.dart';
 import 'login_screen.dart';
 import 'my_orders_screen.dart';
 import 'advisory_screen.dart';
+import 'inbox_screen.dart';
 import '../widgets/listings_view.dart';
 
 class BuyerHomeScreen extends StatelessWidget {
@@ -45,6 +46,16 @@ class BuyerHomeScreen extends StatelessWidget {
               );
             },
           ),  
+          IconButton(
+            icon: const Icon(Icons.chat),
+            tooltip: 'Messages',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const InboxScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => _logout(context),

@@ -5,6 +5,7 @@ import 'add_listing_screen.dart';
 import 'login_screen.dart';
 import 'received_orders_screen.dart';
 import 'advisory_screen.dart';
+import 'inbox_screen.dart';
 
 class FarmerHomeScreen extends StatefulWidget {
   const FarmerHomeScreen({super.key});
@@ -68,6 +69,17 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             },
           ),
 
+        
+          IconButton(
+           icon:const Icon(Icons.chat),
+           tooltip: 'Messages',
+           onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const InboxScreen()),
+            );
+           }, 
+          ),
           IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
         ],
       ),
