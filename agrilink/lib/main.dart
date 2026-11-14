@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/login_screen.dart';
 import 'screens/farmer_home_screen.dart';
 import 'screens/buyer_home_screen.dart';
+import 'screens/admin_home_screen.dart';
 import 'services/token_storage.dart';
 
 void main() {
@@ -52,9 +53,10 @@ class _AuthGateState extends State<AuthGate> {
     if (token == null || token.isEmpty || role == null) {
       return const LoginScreen();
     }
-    return role == 'farmer'
-        ? const FarmerHomeScreen()
-        : const BuyerHomeScreen();
+    
+        if (role == 'farmer') return const FarmerHomeScreen();
+        if (role =='admin') return const AdminHomeScreen();
+        return const BuyerHomeScreen();
   }
 
   @override

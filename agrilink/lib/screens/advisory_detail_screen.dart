@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'chat_screen.dart';
 
 class AdvisoryDetailScreen extends StatelessWidget {
   final Map<String, dynamic> article;
@@ -31,6 +32,24 @@ class AdvisoryDetailScreen extends StatelessWidget {
             Text(
               article['body'].toString(),
               style: const TextStyle(fontSize: 16, height: 1.5),
+            ),
+              const SizedBox(height: 24),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(
+                      otherUserId: article['author_id'] as int,
+                      otherName: 'Extension officer',
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.chat),
+              label: const Text('Ask the extension officer'),
+            
+
             ),
           ],
         ),

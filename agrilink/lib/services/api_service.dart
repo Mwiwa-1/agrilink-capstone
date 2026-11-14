@@ -141,6 +141,47 @@ class ApiService {
 
   static Future<List<dynamic>> getAdvisory() => _getList('/advisory');
 
+
+// ---------- Admin ----------
+
+  static Future<List<dynamic>> getAllUsers() => _getList('/admin/users');
+
+  /// Returns null on success, or an error message.
+  static Future<String?> setUserActive(int userId, bool active) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse(
+                '$baseUrl/admin/users/$userId/${active ? 'activate' : 'suspend'}'),
+            headers: await _headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
+  /// Returns null on success, or an error message.
+  static Future<String?> createAdvisory(
+      String title, String category, String body) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/advisory'),
+            headers: await _headers(),
+            body: jsonEncode(
+                {'title': title, 'category': category, 'body': body}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
   // ---------- Messages ----------
 
   static Future<List<dynamic>> getInbox() => _getList('/messages/inbox');
