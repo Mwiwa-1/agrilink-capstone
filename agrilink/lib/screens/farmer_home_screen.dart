@@ -4,6 +4,7 @@ import '../widgets/listings_view.dart';
 import 'add_listing_screen.dart';
 import 'login_screen.dart';
 import 'received_orders_screen.dart';
+import 'advisory_screen.dart';
 
 class FarmerHomeScreen extends StatefulWidget {
   const FarmerHomeScreen({super.key});
@@ -56,6 +57,17 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             tooltip: 'Received Orders',
             onPressed: _openOrders,
           ),
+          IconButton(
+            icon: const Icon(Icons.menu_book),
+            tooltip: 'Advisory',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdvisoryScreen()),
+              );
+            },
+          ),
+
           IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
         ],
       ),

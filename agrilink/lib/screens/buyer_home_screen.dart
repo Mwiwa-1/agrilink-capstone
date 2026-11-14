@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/token_storage.dart';
 import 'login_screen.dart';
 import 'my_orders_screen.dart';
+import 'advisory_screen.dart';
 import '../widgets/listings_view.dart';
 
 class BuyerHomeScreen extends StatelessWidget {
@@ -33,6 +34,17 @@ class BuyerHomeScreen extends StatelessWidget {
               );
             },
           ),
+
+          IconButton(
+            icon: const Icon(Icons.menu_book),
+            tooltip: 'Advisory',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdvisoryScreen()),
+              );
+            },
+          ),  
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => _logout(context),

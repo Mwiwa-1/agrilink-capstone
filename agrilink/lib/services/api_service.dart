@@ -139,6 +139,8 @@ class ApiService {
 
   static Future<List<dynamic>> getProducts() => _getList('/products');
 
+  static Future<List<dynamic>> getAdvisory() => _getList('/advisory');
+
   // ---------- Farmers ----------
 
   /// Success: the farmer map (id, full_name, phone, district).
