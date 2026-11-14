@@ -236,7 +236,10 @@ def my_listings(
         raise HTTPException(status_code=403, detail="Only farmers can view their own listings")
     return (
         db.query(models.ProduceListing)
-        .filter(models.ProduceListing.farmer_id == current_user.id)
+        .filter(
+            models.ProduceListing.farmer_id == current_user.id,
+            models.ProduceListing.status != "removed",
+        )
         .order_by(models.ProduceListing.created_at.desc())
         .all()
     )
@@ -334,9 +337,15 @@ def delete_listing(
         raise HTTPException(status_code=403, detail="You can only delete your own listings")
 
     db.delete(listing)
+    listing.status = "removed"
+    pending = (
+        db.query(models.Order)
+        .filter(models.Order.listing_id ==listing.id, models.Order.status == "pending")
+        .all()
+    )
+    for order in pending:
+        order.status = "cancelled"
     db.commit()
-    return {"message": "Listing deleted successfully"}
-
 
 # --------------------------------------------------------------- ORDERS
 def get_pending_order_for_farmer(order_id: int, db: Session, current_user: models.User):

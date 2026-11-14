@@ -122,13 +122,23 @@ class ListingUpdate(BaseModel):
     status: Optional[Literal["available", "sold_out"]] = None
 
 
-class ListingOut(ListingBase):
+class ListingOut(BaseModel):
     id: int
     farmer_id: int
+    product_id: int
+    quantity: Decimal
+    price_per_unit: Decimal
+    min_order_qty: Decimal
+    location: str
+    description: Optional[str] = None
+    harvest_date: Optional[date] = None
+    best_before: Optional[date] = None
+    is_urgent: bool = False
     status: str
     image_url: Optional[str] = None
 
     model_config = {"from_attributes": True}
+
 
 
 # --------------------------------------------------------------- ORDERS
