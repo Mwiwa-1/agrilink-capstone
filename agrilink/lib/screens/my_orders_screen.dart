@@ -11,11 +11,28 @@ class MyOrdersScreen extends StatefulWidget {
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
   late Future<List<List<dynamic>>> _future;
 
-  Future<List<List<dynamic>>> _load() => Future.wait([
-        ApiService.getMyOrders(),
-        ApiService.getListings(),
-        ApiService.getProducts(),
-      ]);
+  Future<List<List<dynamic>>> _load() async {
+    final results = await Future.wait([
+      ApiService.getMyOrders(),
+      ApiService.getListings(),
+      ApiService.getProducts(),
+    ]);
+    final listings = List<dynamic>.from(results[1]);
+    final known = {for (final l in listings) l['id']};
+    // Sold-out or removed listings are not in the list above,
+    // so fetch each missing one by its id.
+    final missing = <int>{
+      for (final o in results[0])
+        if (!known.contains(o['listing_id'])) o['listing_id'] as int,
+    };
+    final extra = await Future.wait(missing.map(ApiService.getListing));
+    for (final l in extra) {
+      if (l['id'] != null) listings.add(l);
+    }
+    return [results[0], listings, results[2]];
+  }
+
+      
 
   @override
   void initState() {

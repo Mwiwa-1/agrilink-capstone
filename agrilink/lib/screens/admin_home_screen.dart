@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/token_storage.dart';
 import 'add_advisory_screen.dart';
 import 'admin_users_screen.dart';
+import 'admin_products_screen.dart';
 import 'advisory_screen.dart';
 import 'inbox_screen.dart';
 import 'login_screen.dart';
@@ -60,6 +61,9 @@ class AdminHomeScreen extends StatelessWidget {
         children: [
           _tile(context, Icons.people, 'Users',
               'View users, suspend or activate', const AdminUsersScreen()),
+              _tile(context, Icons.category, 'Products',
+                  'Add, edit or delete product types',const AdminProductsScreen()),
+              
           _tile(context, Icons.edit_note, 'Post advice',
               'Write a new advisory article', const AddAdvisoryScreen()),
           _tile(context, Icons.menu_book, 'Advisory articles',

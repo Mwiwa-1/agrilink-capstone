@@ -22,12 +22,25 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
       ApiService.getMyListings(),
       ApiService.getProducts(),
     ]);
+    final listings = List<dynamic>.from(results[1]);
+    final known = {for (final l in listings) l['id']};
+    // Listings the farmer deleted are hidden from My Listings,
+    // so fetch each missing one by its id.
+    final missing = <int>{
+      for (final o in results[0])
+        if (!known.contains(o['listing_id'])) o['listing_id'] as int,
+    };
+    final extra = await Future.wait(missing.map(ApiService.getListing));
+    for (final l in extra) {
+      if (l['id'] != null) listings.add(l);
+    }
     final buyerIds = <int>{
       for (final o in results[0]) o['buyer_id'] as int,
     };
     final buyers = await Future.wait(buyerIds.map(ApiService.getBuyer));
-    return [...results, buyers];
+    return [results[0], listings, results[2], buyers];
   }
+
 
   @override
   void initState() {

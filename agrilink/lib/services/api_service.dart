@@ -141,6 +141,23 @@ class ApiService {
 
   static Future<List<dynamic>> getAdvisory() => _getList('/advisory');
 
+/// Success: the listing map. Failure: {'error': 'message'}.
+  static Future<Map<String, dynamic>> getListing(int listingId) async {
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/listings/$listingId'),
+            headers: await _headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+      return {'error': _errorMessage(response)};
+    } catch (e) {
+      return {'error': "Can't reach the server."};
+    }
+  }
 
 // ---------- Admin ----------
 
@@ -176,6 +193,61 @@ class ApiService {
           )
           .timeout(const Duration(seconds: 10));
       if (response.statusCode == 201) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+// ---------- Products (admin) ----------
+
+  /// Returns null on success, or an error message.
+  static Future<String?> createProduct(
+      String name, String category, String unit) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/products'),
+            headers: await _headers(),
+            body: jsonEncode(
+                {'name': name, 'category': category, 'unit': unit}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 201) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
+  /// Returns null on success, or an error message.
+  static Future<String?> updateProduct(
+      int id, String name, String category, String unit) async {
+    try {
+      final response = await http
+          .put(
+            Uri.parse('$baseUrl/products/$id'),
+            headers: await _headers(),
+            body: jsonEncode(
+                {'name': name, 'category': category, 'unit': unit}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) return null;
+      return _errorMessage(response);
+    } catch (e) {
+      return "Can't reach the server.";
+    }
+  }
+
+  /// Returns null on success, or an error message.
+  static Future<String?> deleteProduct(int id) async {
+    try {
+      final response = await http
+          .delete(
+            Uri.parse('$baseUrl/products/$id'),
+            headers: await _headers(),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 200) return null;
       return _errorMessage(response);
     } catch (e) {
       return "Can't reach the server.";

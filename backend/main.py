@@ -468,6 +468,18 @@ def accept_order(
     listing.quantity = listing.quantity - order.quantity
     if listing.quantity <= 0:
         listing.status = "sold_out"
+        others = (
+            db.query(models.Order)
+            .filter(
+                models.Order.listing_id == listing.id,
+                models.Order.status == "pending",
+                models.Order.id != order.id,
+            )
+            .all()
+        )
+        for other in others:
+            other.status = "rejected"
+          
     order.status = "accepted"
 
     db.commit()
