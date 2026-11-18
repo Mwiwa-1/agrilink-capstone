@@ -35,17 +35,20 @@ class SplashScreen extends StatelessWidget {
               const SizedBox(height: 40),
               
               // Image Placeholder
-              Container(
-                height: 300,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Center(
-                  child: Text('Image goes here', style: TextStyle(color: Colors.grey)),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  'assets/images/splash.jpg',
+                  height: 300,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    height: 300,
+                    color: Colors.grey[300],
+                    child: const Center(child: Icon(Icons.broken_image)),
+                  ),
                 ),
               ),
-              const SizedBox(height: 40),
+
 
               // Continue as Farmer Button
               ElevatedButton(

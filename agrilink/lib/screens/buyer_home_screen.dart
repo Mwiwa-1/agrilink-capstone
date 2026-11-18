@@ -3,6 +3,7 @@ import '../services/token_storage.dart';
 import 'login_screen.dart';
 import 'my_orders_screen.dart';
 import 'advisory_screen.dart';
+import 'main_shell.dart';
 import 'inbox_screen.dart';
 import '../widgets/listings_view.dart';
 
@@ -19,50 +20,36 @@ class BuyerHomeScreen extends StatelessWidget {
     );
   }
 
-  @override
+ @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('On Sale'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.receipt_long),
-            tooltip: 'My Orders',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const MyOrdersScreen()),
-              );
-            },
+    return MainShell(
+      pages: [
+        Scaffold(
+          appBar: AppBar(
+            title: const Text('On Sale'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.logout),
+                tooltip: 'Logout',
+                onPressed: () => _logout(context),
+              ),
+            ],
           ),
-
-          IconButton(
-            icon: const Icon(Icons.menu_book),
-            tooltip: 'Advisory',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdvisoryScreen()),
-              );
-            },
-          ),  
-          IconButton(
-            icon: const Icon(Icons.chat),
-            tooltip: 'Messages',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const InboxScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => _logout(context),
-          ),
-        ],
-      ),
-      body: const ListingsView(),
+          body: const ListingsView(),
+        ),
+        const MyOrdersScreen(),
+        const AdvisoryScreen(),
+        const InboxScreen(),
+      ],
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.storefront), label: 'On Sale'),
+        NavigationDestination(icon: Icon(Icons.receipt_long), label: 'Orders'),
+        NavigationDestination(icon: Icon(Icons.menu_book), label: 'Advice'),
+        NavigationDestination(icon: Icon(Icons.chat), label: 'Messages'),
+      ]
     );
   }
 }
+
+
+          

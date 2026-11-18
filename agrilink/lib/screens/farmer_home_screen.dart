@@ -6,6 +6,7 @@ import 'login_screen.dart';
 import 'received_orders_screen.dart';
 import 'advisory_screen.dart';
 import 'inbox_screen.dart';
+import 'main_shell.dart';
 
 class FarmerHomeScreen extends StatefulWidget {
   const FarmerHomeScreen({super.key});
@@ -37,59 +38,40 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     }
   }
 
-  Future<void> _openOrders() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ReceivedOrdersScreen()),
-    );
-    // Accepting an order lowers the listing quantity, so refresh the list.
-    if (!mounted) return;
-    setState(() => _refresh++);
-  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Listings'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.receipt_long),
-            tooltip: 'Received Orders',
-            onPressed: _openOrders,
+    return MainShell(
+      pages: [
+        Scaffold(
+          appBar: AppBar(
+            title: const Text('My Listings'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.logout),
+                tooltip: 'Logout',
+                onPressed: _logout,
+              ),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.menu_book),
-            tooltip: 'Advisory',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdvisoryScreen()),
-              );
-            },
+          body: ListingsView(key: ValueKey(_refresh), mine: true),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _addListing,
+            icon: const Icon(Icons.add),
+            label: const Text('Add Listing'),
           ),
-
-        
-          IconButton(
-           icon:const Icon(Icons.chat),
-           tooltip: 'Messages',
-           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const InboxScreen()),
-            );
-           }, 
-          ),
-          IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
-        ],
-      ),
-      body: ListingsView(key: ValueKey(_refresh), mine: true),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addListing,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Listing'),
-      ),
+        ),
+        const ReceivedOrdersScreen(),
+        const AdvisoryScreen(),
+        const InboxScreen(),
+      ],
+      destinations: const [
+        NavigationDestination(
+            icon: Icon(Icons.inventory_2), label: 'My Listings'),
+        NavigationDestination(icon: Icon(Icons.receipt_long), label: 'Orders'),
+        NavigationDestination(icon: Icon(Icons.menu_book), label: 'Advice'),
+        NavigationDestination(icon: Icon(Icons.chat), label: 'Messages'),
+      ],
     );
   }
 }
-

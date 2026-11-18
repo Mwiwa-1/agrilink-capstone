@@ -4,6 +4,7 @@ import 'screens/login_screen.dart';
 import 'screens/farmer_home_screen.dart';
 import 'screens/buyer_home_screen.dart';
 import 'screens/admin_home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/token_storage.dart';
 
 void main() {
@@ -51,7 +52,7 @@ class _AuthGateState extends State<AuthGate> {
     final token = await TokenStorage.getToken();
     final role = await TokenStorage.getRole();
     if (token == null || token.isEmpty || role == null) {
-      return const LoginScreen();
+      return const SplashScreen();
     }
     
         if (role == 'farmer') return const FarmerHomeScreen();
