@@ -159,10 +159,17 @@ class _AddListingScreenState extends State<AddListingScreen> {
         _say(result['error'] as String);
         return;
       }
-      listingId = result['id'] as int;
+      listingId = result['id'] as int? ?? -1;
     }
 
     String? photoError;
+
+    if (listingId == -1) {
+      setState(() => _saving = false);
+      _say('Could not create listing. Please try again.');
+      return;
+    }
+
     if (_photo != null) {
       photoError = await ApiService.uploadListingImage(
         listingId,

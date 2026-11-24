@@ -13,17 +13,25 @@ class ListingsView extends StatefulWidget {
 
 class _ListingsViewState extends State<ListingsView> {
   late Future<List<List<dynamic>>> _future;
-
-  Future<List<List<dynamic>>> _load() => Future.wait([
-        widget.mine ? ApiService.getMyListings() : ApiService.getListings(),
-        ApiService.getProducts(),
-      ]);
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _future = _load();
   }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<List<List<dynamic>>> _load() => Future.wait([
+        widget.mine ? ApiService.getMyListings() : ApiService.getListings(),
+        ApiService.getProducts(),
+      ]);
 
   void _reload() {
     setState(() {
@@ -121,77 +129,203 @@ class _ListingsViewState extends State<ListingsView> {
             ),
           );
         }
-        final listings = snapshot.data![0];
+
+        final allListings = snapshot.data![0];
         final products = {
           for (final p in snapshot.data![1]) p['id']: p,
         };
-        if (listings.isEmpty) {
-          return const Center(child: Text('No listings yet.'));
-        }
-        return RefreshIndicator(
-          onRefresh: () async => _reload(),
-          child: ListView.builder(
-            itemCount: listings.length,
-            itemBuilder: (context, i) {
-              final item = listings[i] as Map<String, dynamic>;
-              final product = products[item['product_id']];
-              final name = product?['name'] ?? 'Product';
-              final unit = product?['unit'] ?? '';
-              final urgent = item['is_urgent'] == true;
-              return Card(
-                margin: const EdgeInsets.all(8),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (item['image_url'] != null)
-                      Image.network(
-                        ApiService.imageUrl(item['image_url']),
-                        height: 160,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox(
-                          height: 60,
-                          child: Center(child: Icon(Icons.broken_image)),
-                        ),
-                      ),
-                    ListTile(
-                      title: Text('$name'),
-                      subtitle: Text(
-                        '${item['location']}\n'
-                        'Qty: ${item['quantity']} $unit  |  '
-                        'Price: ${item['price_per_unit']} per $unit',
-                      ),
-                      isThreeLine: true,
-                      onTap: widget.mine
-                          ? () => _edit(item)
-                          : () => _openDetail(
-                              item, name.toString(), unit.toString()),
-                      trailing: widget.mine
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (urgent)
-                                  const Icon(Icons.warning,
-                                      color: Colors.orange),
-                                IconButton(
-                                  icon: const Icon(Icons.delete,
-                                      color: Colors.red),
-                                  onPressed: () =>
-                                      _delete(item, name.toString()),
+
+        // Filter based on search
+        final listings = allListings.where((l) {
+          if (_searchQuery.isEmpty) return true;
+          final item = l as Map<String, dynamic>;
+          final product = products[item['product_id']];
+          final name = (product?['name'] ?? '').toString().toLowerCase();
+          final location = (item['location'] ?? '').toString().toLowerCase();
+          return name.contains(_searchQuery) || location.contains(_searchQuery);
+        }).toList();
+
+        return Column(
+          children: [
+            // THE SEARCH BAR
+            if (!widget.mine) // Only show search on the buyer side
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (val) {
+                    setState(() {
+                      _searchQuery = val.trim().toLowerCase();
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search by crop or location...',
+                    prefixIcon: const Icon(Icons.search, color: Color(0xFF2E7D32)),
+                    filled: true,
+                    fillColor: Colors.grey[100],
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                  ),
+                ),
+              ),
+            
+            Expanded(
+              child: listings.isEmpty
+                  ? const Center(child: Text('No listings found.'))
+                  : RefreshIndicator(
+                      onRefresh: () async => _reload(),
+                      child: ListView.builder(
+                        itemCount: listings.length,
+                        itemBuilder: (context, i) {
+                          final item = listings[i] as Map<String, dynamic>;
+                          final product = products[item['product_id']];
+                          final name = product?['name'] ?? 'Product';
+                          final unit = product?['unit'] ?? '';
+                          final urgent = item['is_urgent'] == true;
+
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.05),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
                                 ),
                               ],
-                            )
-                          : (urgent
-                              ? const Icon(Icons.warning,
-                                  color: Colors.orange)
-                              : null),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: widget.mine
+                                  ? () => _edit(item)
+                                  : () => _openDetail(
+                                      item, name.toString(), unit.toString()),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (item['image_url'] != null)
+                                    Image.network(
+                                      ApiService.imageUrl(item['image_url']),
+                                      height: 180,
+                                      width: double.infinity,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        height: 180,
+                                        color: Colors.grey[200],
+                                        child: const Center(
+                                            child: Icon(Icons.broken_image, size: 40, color: Colors.grey)),
+                                      ),
+                                    ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(16.0),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                '$name',
+                                                style: const TextStyle(
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Color(0xFF2E7D32),
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            if (urgent)
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 8, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.orange.shade100,
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  'URGENT',
+                                                  style: TextStyle(
+                                                    color: Colors.orange.shade900,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.location_on,
+                                                size: 16, color: Colors.grey),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '${item['location']}',
+                                              style: const TextStyle(
+                                                  color: Colors.grey, fontSize: 14),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 12, vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFE8F5E9),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                '${item['price_per_unit']} per $unit',
+                                                style: const TextStyle(
+                                                  color: Color(0xFF2E7D32),
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                            Text(
+                                              'Qty: ${item['quantity']} $unit',
+                                              style: const TextStyle(
+                                                color: Colors.black87,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (widget.mine)
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 8.0, bottom: 8.0),
+                                      child: Align(
+                                        alignment: Alignment.centerRight,
+                                        child: IconButton(
+                                          icon: const Icon(Icons.delete, color: Colors.red),
+                                          tooltip: 'Delete Listing',
+                                          onPressed: () => _delete(item, name.toString()),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
+            ),
+          ],
         );
       },
     );

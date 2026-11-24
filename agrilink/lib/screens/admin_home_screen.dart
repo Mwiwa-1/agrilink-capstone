@@ -64,8 +64,7 @@ class AdminHomeScreen extends StatelessWidget {
               _tile(context, Icons.category, 'Products',
                   'Add, edit or delete product types',const AdminProductsScreen()),
               
-          _tile(context, Icons.edit_note, 'Post advice',
-              'Write a new advisory article', const AddAdvisoryScreen()),
+          
           _tile(context, Icons.menu_book, 'Advisory articles',
               'Read the published advice', const AdvisoryScreen()),
           _tile(context, Icons.chat, 'Messages',

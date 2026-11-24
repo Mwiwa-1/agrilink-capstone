@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 
 class AddAdvisoryScreen extends StatefulWidget {
-  const AddAdvisoryScreen({super.key});
+  /// Pass an existing article to edit it. Leave null to add a new one.
+  final Map<String, dynamic>? article;
+
+  const AddAdvisoryScreen({super.key, this.article});
 
   @override
   State<AddAdvisoryScreen> createState() => _AddAdvisoryScreenState();
@@ -10,15 +13,8 @@ class AddAdvisoryScreen extends StatefulWidget {
 
 class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
   static const _categories = [
-    'cereal',
-    'legume',
-    'vegetable',
-    'fruit',
-    'livestock',
-    'apiculture',
-    'rabbits',
-    'fisheries',
-    'farm_inputs',
+    'cereal', 'legume', 'vegetable', 'fruit', 'livestock',
+    'apiculture', 'rabbits', 'fisheries', 'farm_inputs',
   ];
 
   final _title = TextEditingController();
@@ -26,6 +22,18 @@ class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
   String _category = 'vegetable';
   bool _busy = false;
   String? _error;
+
+  bool get _isEdit => widget.article != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _title.text = widget.article!['title'] ?? '';
+      _body.text = widget.article!['body'] ?? '';
+      _category = widget.article!['category'] ?? 'vegetable';
+    }
+  }
 
   @override
   void dispose() {
@@ -37,6 +45,7 @@ class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
   Future<void> _post() async {
     final title = _title.text.trim();
     final body = _body.text.trim();
+    
     if (title.length < 3) {
       setState(() => _error = 'The title needs at least 3 characters.');
       return;
@@ -45,11 +54,20 @@ class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
       setState(() => _error = 'The advice needs at least 10 characters.');
       return;
     }
+    
     setState(() {
       _busy = true;
       _error = null;
     });
-    final error = await ApiService.createAdvisory(title, _category, body);
+
+    String? error;
+    if (_isEdit) {
+      error = await ApiService.updateAdvisory(
+        widget.article!['id'] as int, title, _category, body);
+    } else {
+      error = await ApiService.createAdvisory(title, _category, body);
+    }
+
     if (!mounted) return;
     if (error != null) {
       setState(() {
@@ -58,8 +76,9 @@ class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
       });
       return;
     }
+    
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Advice posted.')),
+      SnackBar(content: Text(_isEdit ? 'Advice updated.' : 'Advice posted.')),
     );
     Navigator.pop(context, true);
   }
@@ -67,7 +86,7 @@ class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Post advice')),
+      appBar: AppBar(title: Text(_isEdit ? 'Edit advice' : 'Post advice')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -129,7 +148,8 @@ class _AddAdvisoryScreenState extends State<AddAdvisoryScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Post', style: TextStyle(fontSize: 18)),
+                  : Text(_isEdit ? 'Save Changes' : 'Post', 
+                         style: const TextStyle(fontSize: 18)),
             ),
           ],
         ),

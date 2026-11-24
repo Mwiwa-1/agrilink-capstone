@@ -181,6 +181,24 @@ class ApiService {
   }
 
   /// Returns null on success, or an error message.
+  static Future<String?> updateAdvisory(
+    int id, String title, String category, String body) async {
+  try {
+    final response = await http
+        .put(
+          Uri.parse('$baseUrl/advisory/$id'),
+          headers: await _headers(),
+          body: jsonEncode(
+              {'title': title, 'category': category, 'body': body}),
+        )
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 200) return null;
+    return _errorMessage(response);
+  } catch (e) {
+    return "Can't reach the server.";
+  }
+}
+
   static Future<String?> createAdvisory(
       String title, String category, String body) async {
     try {
@@ -254,6 +272,22 @@ class ApiService {
     }
   }
 
+   /// Returns null on success, or an error message.
+static Future<String?> deleteAdvisory(int id) async {
+  try {
+    final response = await http
+        .delete(
+          Uri.parse('$baseUrl/advisory/$id'),
+          headers: await _headers(),
+        )
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 200) return null;
+    return _errorMessage(response);
+  } catch (e) {
+    return "Can't reach the server.";
+  }
+}
+ 
   // ---------- Messages ----------
 
   static Future<List<dynamic>> getInbox() => _getList('/messages/inbox');

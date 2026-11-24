@@ -7,6 +7,7 @@ import 'received_orders_screen.dart';
 import 'advisory_screen.dart';
 import 'inbox_screen.dart';
 import 'main_shell.dart';
+import 'home_tab.dart';
 
 class FarmerHomeScreen extends StatefulWidget {
   const FarmerHomeScreen({super.key});
@@ -43,6 +44,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   Widget build(BuildContext context) {
     return MainShell(
       pages: [
+        HomeTab(role: 'farmer', onLogout: _logout),
         Scaffold(
           appBar: AppBar(
             title: const Text('My Listings'),
@@ -66,6 +68,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         const InboxScreen(),
       ],
       destinations: const [
+        NavigationDestination(icon:Icon(Icons.home), label: 'Home'),
         NavigationDestination(
             icon: Icon(Icons.inventory_2), label: 'My Listings'),
         NavigationDestination(icon: Icon(Icons.receipt_long), label: 'Orders'),

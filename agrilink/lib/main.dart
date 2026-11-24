@@ -6,6 +6,7 @@ import 'screens/buyer_home_screen.dart';
 import 'screens/admin_home_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/token_storage.dart';
+import 'services/api_service.dart';
 
 void main() {
   runApp(const AgriLinkApp());
@@ -48,17 +49,27 @@ class _AuthGateState extends State<AuthGate> {
     _startScreen = _decide();
   }
 
-  Future<Widget> _decide() async {
-    final token = await TokenStorage.getToken();
-    final role = await TokenStorage.getRole();
-    if (token == null || token.isEmpty || role == null) {
-      return const SplashScreen();
-    }
-    
-        if (role == 'farmer') return const FarmerHomeScreen();
-        if (role =='admin') return const AdminHomeScreen();
-        return const BuyerHomeScreen();
+ Future<Widget> _decide() async {
+  final token = await TokenStorage.getToken();
+  final role = await TokenStorage.getRole();
+
+  if (token == null || token.isEmpty || role == null) {
+    return const SplashScreen();
   }
+
+  // Quick check: Ask the server if this token is still valid
+  final me = await ApiService.getMe();
+  if (me.containsKey('error')) {
+    // The token is dead or server rejected it. Clear it and go to Splash.
+    await TokenStorage.clear();
+    return const SplashScreen();
+  }
+
+  if (role == 'farmer') return const FarmerHomeScreen();
+  if (role == 'admin') return const AdminHomeScreen();
+  return const BuyerHomeScreen();
+}
+
 
   @override
   Widget build(BuildContext context) {

@@ -114,8 +114,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     MaterialPageRoute(
                       builder: (_) => role == 'farmer'
                           ? const FarmerHomeScreen()
-                          : const BuyerHomeScreen(),
+                          : role == 'admin'
+                          ? const AdminHomeScreen()
+                          : const BuyerHomeScreen()
                     ),
+                  
                   );
                 },
                 style: ElevatedButton.styleFrom(
