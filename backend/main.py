@@ -336,15 +336,15 @@ def delete_listing(
     if listing.farmer_id != current_user.id:
         raise HTTPException(status_code=403, detail="You can only delete your own listings")
 
-    db.delete(listing)
     listing.status = "removed"
     pending = (
         db.query(models.Order)
-        .filter(models.Order.listing_id ==listing.id, models.Order.status == "pending")
+        .filter(models.Order.listing_id == listing.id, models.Order.status == "pending")
         .all()
     )
     for order in pending:
         order.status = "cancelled"
+    db.delete(listing)
     db.commit()
 
 # --------------------------------------------------------------- ORDERS
