@@ -62,7 +62,7 @@ def health():
         db = get_db()
         next(db.execute("SELECT 1"))
         logger.info("Health check: database connection OK")
-        return {"status": "healthy", "database": "connected"}
+        return {"status": "healthy", "status_code": 200, "service": "AgriLink API"}
     except Exception as e:
         logger.error(f"Health check failed: {str(e)}")
         return {"status": "unhealthy", "database": f"error: {str(e)}"}
