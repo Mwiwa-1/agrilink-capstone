@@ -17,7 +17,6 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AgriLink API")
 
-import os
 if not os.getenv("SECRET_KEY"):
     raise RuntimeError("SECRET_KEY environment variable is required")
 
