@@ -300,6 +300,7 @@ def get_listing(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     """GET /listings/{id}: single listing detail."""
+    logger.info(f"Get listing request - listing_id: {id}")
     listing = db.query(models.ProduceListing).filter(models.ProduceListing.id == id).first()
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
