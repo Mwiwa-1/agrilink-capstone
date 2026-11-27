@@ -93,6 +93,12 @@ def login(data: schemas.LoginRequest, db: Session = Depends(get_db)):
 def me(current_user: models.User = Depends(auth.get_current_user)):
     return current_user
 
+
+@app.post("/auth/refresh", response_model=schemas.Token)
+def refresh_token(current_user: models.User = Depends(auth.get_current_user)):
+    """POST /auth/refresh: refresh token before expiration (60 mins)."""
+    return {"access_token": auth.create_token(current_user), "token_type": "bearer", "user": current_user}
+
 @app.get("/farmers/{id}", response_model=schemas.FarmerPublic)
 def get_farmer(
     id: int,
