@@ -145,6 +145,7 @@ def get_buyer(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     """GET /buyers/{id}: a farmer sees the contact of a buyer who ordered from them."""
+    logger.info(f"Buyer lookup request - buyer_id: {id}")
     if current_user.role not in ("farmer", "admin"):
         raise HTTPException(status_code=403, detail="Only farmers can view buyer contacts")
 
