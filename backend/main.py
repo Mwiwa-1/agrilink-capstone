@@ -71,6 +71,7 @@ def health():
 # ---------------------------------------------------------------- AUTH
 @app.post("/auth/register", response_model=schemas.UserOut, status_code=201)
 def register(data: schemas.UserCreate, db: Session = Depends(get_db)):
+    logger.info(f"User registration attempt - email: {data.email}")
     email = data.email.lower()
     if db.query(models.User).filter(models.User.email == email).first():
         raise HTTPException(status_code=400, detail="Email already registered")
