@@ -29,20 +29,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Database connection pool with queue
-from sqlalchemy.pool import QueuePool
-app.db_pool = QueuePool("main", max_overflow=10, pool_size=5, pool_pre_ping=True)
-
-# Dependency to get database session with connection pooling
-def get_db():
-    db = app.db_pool.connect()
-    try:
-        yield db
-    finally:
-        db.close()
-
-# Folder for listing photos,
+# Folder for listing photos, 
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")
 
