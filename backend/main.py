@@ -109,6 +109,7 @@ def login(data: schemas.LoginRequest, db: Session = Depends(get_db)):
 
 @app.get("/users/me", response_model=schemas.UserOut)
 def me(current_user: models.User = Depends(auth.get_current_user)):
+    logger.info(f"User me endpoint accessed - user_id: {current_user.id}")
     return current_user
 
 
