@@ -52,6 +52,7 @@ def require_admin(current_user: models.User = Depends(auth.get_current_user)):
 # ---------------------------------------------------------------- HOME
 @app.get("/")
 def home():
+    logger.info("Home endpoint accessed")
     return {"message": "AgriLink API is running"}
 
 
