@@ -251,6 +251,7 @@ def browse_listings(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     """GET /listings: browse available listings (urgent first)."""
+    logger.info(f"Listings browse request - product_id={product_id}, location={location}, urgent={urgent}")
     query = db.query(models.ProduceListing).filter(models.ProduceListing.status == "available")
 
     if product_id is not None:
