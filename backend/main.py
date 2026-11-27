@@ -6,7 +6,6 @@ from typing import Optional, List
 from fastapi import FastAPI, Depends, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy.pool import QueuePool
 from sqlalchemy.orm import Session
 
 import auth
@@ -43,9 +42,7 @@ def get_db():
     finally:
         db.close()
 
-# Database connection pool
-from sqlalchemy.pool import QueuePool
-# Folder for listing photos, 
+# Folder for listing photos,
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")
 
