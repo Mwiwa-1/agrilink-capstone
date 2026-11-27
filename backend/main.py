@@ -423,6 +423,7 @@ def place_order(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     """POST /orders: a buyer orders a quantity from a listing."""
+    logger.info(f"Place order request - listing_id: {data.listing_id}, quantity: {data.quantity}")
     if current_user.role != "buyer":
         raise HTTPException(status_code=403, detail="Only buyers can place orders")
 
@@ -560,6 +561,7 @@ def send_message(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     """POST /messages: send a message to another user (optionally about a listing)."""
+    logger.info(f"Send message request - sender: {current_user.id}, receiver: {data.receiver_id}")
     if data.receiver_id == current_user.id:
         raise HTTPException(status_code=400, detail="You cannot message yourself")
 
