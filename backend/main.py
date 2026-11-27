@@ -35,6 +35,14 @@ app.add_middleware(
 from sqlalchemy.pool import QueuePool
 app.db_pool = QueuePool("main", max_overflow=10, pool_size=5, pool_pre_ping=True)
 
+# Dependency to get database session with connection pooling
+def get_db():
+    db = app.db_pool.connect()
+    try:
+        yield db
+    finally:
+        db.close()
+
 # Database connection pool
 from sqlalchemy.pool import QueuePool
 # Folder for listing photos, 
