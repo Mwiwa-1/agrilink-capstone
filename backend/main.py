@@ -58,8 +58,9 @@ def require_admin(current_user: models.User = Depends(auth.get_current_user)):
 
 # ---------------------------------------------------------------- HOME
 @app.get("/")
-def home():
-    return {"message": "AgriLink API is running"}
+@app.get("/health")
+def health():
+    return {"status": "healthy", "database_pool": str(app.db_pool.size())}
 
 
 # ---------------------------------------------------------------- AUTH
