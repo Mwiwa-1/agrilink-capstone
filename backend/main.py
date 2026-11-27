@@ -301,6 +301,7 @@ def get_listing(
 ):
     """GET /listings/{id}: single listing detail."""
     logger.info(f"Get listing request - listing_id: {id}")
+    logger.info(f"Get listing request - listing_id: {id}")
     listing = db.query(models.ProduceListing).filter(models.ProduceListing.id == id).first()
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
