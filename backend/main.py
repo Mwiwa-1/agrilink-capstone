@@ -174,6 +174,7 @@ def list_products(
     current_user: models.User = Depends(auth.get_current_user),
 ):
     """GET /products: any logged-in user can view the catalogue."""
+    logger.info(f"Products list request - category: {category}")
     query = db.query(models.Product)
     if category:
         query = query.filter(models.Product.category == category)
