@@ -639,6 +639,7 @@ def get_advisory(
 ):
     """GET /advisory/{id}: one advisory article."""
     logger.info(f"Get advisory article request - article_id: {id}")
+    logger.info(f"Get advisory article request - article_id: {id}")
     article = db.query(models.Advisory).filter(models.Advisory.id == id).first()
     if not article:
         raise HTTPException(status_code=404, detail="Advisory article not found")
