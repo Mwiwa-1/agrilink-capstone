@@ -32,17 +32,6 @@ app.add_middleware(
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")
 
-# Validate database connection on startup
-@app.on_event("startup")
-async def startup_event():
-    try:
-        db = get_db()
-        next(db.execute("SELECT 1"))
-        print("Database connection validated successfully")
-    except Exception as e:
-        print(f"Database connection failed: {e}")
-        raise RuntimeError("Database connection failed")
-
 def require_admin(current_user: models.User = Depends(auth.get_current_user)):
     """Reusable guard: only admins pass, everyone else gets 403."""
     if current_user.role != "admin":
