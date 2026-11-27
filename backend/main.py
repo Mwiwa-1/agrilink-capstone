@@ -15,6 +15,10 @@ from database import engine, Base, get_db
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AgriLink API")
+
+import os
+if not os.getenv("SECRET_KEY"):
+    raise RuntimeError("SECRET_KEY environment variable is required")
 # Folder for listing photos, 
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")
