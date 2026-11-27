@@ -4,6 +4,7 @@ from decimal import Decimal
 from typing import Optional, List
 
 from fastapi import FastAPI, Depends, HTTPException, File, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
@@ -19,6 +20,15 @@ app = FastAPI(title="AgriLink API")
 import os
 if not os.getenv("SECRET_KEY"):
     raise RuntimeError("SECRET_KEY environment variable is required")
+
+# Configure CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, restrict to specific domains
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Folder for listing photos, 
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")
