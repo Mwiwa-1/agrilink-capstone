@@ -47,7 +47,12 @@ def home():
 
 @app.get("/health")
 def health():
-    return {"status": "healthy"}
+    try:
+        db = get_db()
+        next(db.execute("SELECT 1"))
+        return {"status": "healthy", "database": "connected"}
+    except Exception as e:
+        return {"status": "unhealthy", "database": f"error: {str(e)}"}
 
 
 # ---------------------------------------------------------------- AUTH
