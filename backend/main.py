@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 from decimal import Decimal
@@ -12,6 +13,14 @@ import auth
 import models
 import schemas
 from database import engine, Base, get_db
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[logging.StreamHandler()]
+)
+logger = logging.getLogger(__name__)
 
 Base.metadata.create_all(bind=engine)
 
@@ -35,6 +44,7 @@ app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")
 def require_admin(current_user: models.User = Depends(auth.get_current_user)):
     """Reusable guard: only admins pass, everyone else gets 403."""
     if current_user.role != "admin":
+        logger.warning(f"Admin access denied for user {current_user.id}")
         raise HTTPException(status_code=403, detail="Admin access required")
     return current_user
 
@@ -50,8 +60,10 @@ def health():
     try:
         db = get_db()
         next(db.execute("SELECT 1"))
+        logger.info("Health check: database connection OK")
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
+        logger.error(f"Health check failed: {str(e)}")
         return {"status": "unhealthy", "database": f"error: {str(e)}"}
 
 
