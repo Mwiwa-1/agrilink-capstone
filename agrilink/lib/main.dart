@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
 import 'screens/farmer_home_screen.dart';
 import 'screens/buyer_home_screen.dart';
 import 'screens/admin_home_screen.dart';
