@@ -68,7 +68,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         const InboxScreen(),
       ],
       destinations: const [
-        NavigationDestination(icon:Icon(Icons.home), label: 'Home'),
+        NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
         NavigationDestination(
             icon: Icon(Icons.inventory_2), label: 'My Listings'),
         NavigationDestination(icon: Icon(Icons.receipt_long), label: 'Orders'),
