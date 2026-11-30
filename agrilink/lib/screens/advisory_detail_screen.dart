@@ -33,7 +33,7 @@ class AdvisoryDetailScreen extends StatelessWidget {
               article['body'].toString(),
               style: const TextStyle(fontSize: 16, height: 1.5),
             ),
-              const SizedBox(height: 24),
+          const SizedBox(height: 24),
             OutlinedButton.icon(
               onPressed: () {
                 Navigator.push(
@@ -48,8 +48,6 @@ class AdvisoryDetailScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.chat),
               label: const Text('Ask the extension officer'),
-            
-
             ),
           ],
         ),
