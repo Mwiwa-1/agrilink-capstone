@@ -60,12 +60,13 @@ class _ReceivedOrdersScreenState extends State<ReceivedOrdersScreen> {
     );
   }
 
-  Future<void> _call(String phone) async {
-    final uri = Uri(scheme: 'tel', path: phone);
-    final ok = await launchUrl(uri);
-    if (!ok && mounted) _say("Can't open the phone app.");
+    Future<void> _call(String phone) async {
+    bool opened = false;
+    try {
+      opened = await launchUrl(Uri(scheme: 'tel', path: phone));
+    } catch (_) {}
+    if (!opened && mounted) _say("Can't open the phone app.");
   }
-
   Future<void> _answer(int orderId, bool accept) async {
     final confirmed = await showDialog<bool>(
       context: context,
