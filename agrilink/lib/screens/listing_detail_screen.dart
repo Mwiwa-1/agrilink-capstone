@@ -226,6 +226,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             _row('Location', '${item['location'] ?? ''}'),
             if (item['harvest_date'] != null)
               _row('Harvest date', '${item['harvest_date']}'),
+            if (item['best_before'] != null)
+              _row('Best before', '${item['best_before']}'),
             if (description.isNotEmpty) _row('About', description),
             const SizedBox(height: 16),
             _sellerCard(),
