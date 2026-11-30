@@ -106,7 +106,13 @@ agrilink-capstone-main/
 | POST | `/messages` | Send a message | Yes |
 
 ## Getting Started
+### Test Accounts
 
+| Role | Email | Password |
+|------|-------|----------|
+| Farmer | yusuf@example.com | yusuf123 |
+| Buyer | user@example.com | buyer12345 |
+| Admin | admin@example.com | admin12345 |
 ### Backend
 
 1. Navigate to the backend directory:
