@@ -121,7 +121,7 @@ agrilink-capstone-main/
 
 3. Run the server:
    ```bash
-   uvicorn main:app --reload
+   uvicorn main:app --host 0.0.0.0 --reload
    ```
 
 4. The API will be available at `http://localhost:8000` with interactive docs at `http://localhost:8000/docs`
