@@ -4,7 +4,8 @@ A mobile-based agriculture market, extension, and nutrition advisory platform co
 
 ## About
 
-AgriLink is a capstone project built as a Flutter mobile application with a Python/FastAPI backend. It enables:
+AgriLink is a capstone project built as a Flutter 
+### Mobile Application with a Python/FastAPI backend. It enables:
 
 - **Farmers** to list produce for sale, view and accept/reject orders, and read advisory content
 - **Buyers** to browse listings, place orders, and contact farmers
@@ -42,7 +43,7 @@ AgriLink is a capstone project built as a Flutter mobile application with a Pyth
 
 ## Tech Stack
 
-**Mobile App** (`agrilink/`)
+**### ### Mobile App** (`agrilink/`)
 - Flutter (Dart)
 - Android, iOS, Web, Windows, Linux, macOS support
 
@@ -59,7 +60,7 @@ AgriLink is a capstone project built as a Flutter mobile application with a Pyth
 agrilink-capstone-main/
 ├── README.md
 ├── .gitignore
-├── agrilink/              # Flutter mobile application
+├── agrilink/              # Flutter ### ### Mobile Application
 │   ├── lib/
 │   │   ├── main.dart
 │   │   ├── screens/       # UI screens
@@ -85,7 +86,7 @@ agrilink-capstone-main/
 └── docs/                  # Documentation
     ├── design-document.md
     ├── AgriLink ERD.png
-    └── mobile app agric project/
+    └── ### ### Mobile App agric project/
 ```
 
 ## Backend API Endpoints
@@ -125,7 +126,7 @@ agrilink-capstone-main/
 
 4. The API will be available at `http://localhost:8000` with interactive docs at `http://localhost:8000/docs`
 
-### Mobile App
+### ### ### Mobile App
 
 1. Navigate to the Flutter app directory:
    ```bash
