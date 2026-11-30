@@ -10,5 +10,4 @@ print("\n---USERS IN DATABASE---")
 for u in users:
     print(f"ID: {u[0] } | Name: {u[1]} | Email: {u[2]} | Role: {u[3]}")
     print("----------------------\n")
-
-    conn.close()
+conn.close()
