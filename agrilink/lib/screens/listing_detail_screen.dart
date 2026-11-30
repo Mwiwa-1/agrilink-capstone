@@ -228,6 +228,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               _row('Harvest date', '${item['harvest_date']}'),
             if (item['best_before'] != null)
               _row('Best before', '${item['best_before']}'),
+            if (item['is_urgent'] == true)
+              _row('Urgent', 'Seller wants to sell quickly'),
             if (description.isNotEmpty) _row('About', description),
             const SizedBox(height: 16),
             _sellerCard(),
