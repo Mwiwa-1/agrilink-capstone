@@ -49,7 +49,7 @@ class SplashScreen extends StatelessWidget {
                 ),
               ),
 
-
+              const SizedBox(height: 24),
               // Continue as Farmer Button
               ElevatedButton(
                 onPressed: () {
