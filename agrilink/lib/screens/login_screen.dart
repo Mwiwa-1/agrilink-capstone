@@ -94,13 +94,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
               // Login Button
               ElevatedButton(
-                onPressed: () async {
+                onPressed: _loading ? null : () async {                  
+                  setState(() => _loading = true);
                   final result = await ApiService.login(
                     _emailController.text.trim(),
                     _passwordController.text,
                   );
 
                   if (!context.mounted) return;
+                  setState(() => _loading = false);
 
                   // Failure: show the exact reason from ApiService.
                   if (result.containsKey('error')) {
