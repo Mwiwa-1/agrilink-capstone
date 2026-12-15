@@ -119,7 +119,7 @@ class ListingUpdate(BaseModel):
     harvest_date: Optional[date] = None
     best_before: Optional[date] = None
     is_urgent: Optional[bool] = None
-    status: Optional[Literal["available", "sold_out"]] = None
+    
 
 
 class ListingOut(BaseModel):

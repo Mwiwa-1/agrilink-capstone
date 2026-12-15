@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 import models
 from database import get_db
 
-SECRET_KEY = os.getenv("SECRET_KEY", "change-this-secret-before-the-demo")
+SECRET_KEY = os.getenv("SECRET_KEY", "MWIWA-YUSUF-JUNIOR")
 ALGORITHM = "HS256"
 TOKEN_MINUTES = 60
 
@@ -48,6 +48,7 @@ def get_current_user(
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = int(payload["sub"])
+
     except (jwt.PyJWTError, KeyError, ValueError):
         raise unauthorized
     user = db.get(models.User, user_id)
