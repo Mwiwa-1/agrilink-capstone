@@ -6,7 +6,8 @@ cursor = conn.cursor()
 
 cursor.execute("DELETE FROM users WHERE email = 'admin@example.com'")
 
-password = 'admin12345'
+password = 'admin12345
+'
 hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
 cursor.execute('''

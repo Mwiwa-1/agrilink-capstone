@@ -6,6 +6,7 @@ from typing import Optional, List
 from fastapi import FastAPI, Depends, HTTPException, File, UploadFile
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+from fastapi.middleware.cors import CORSMiddleware
 
 import auth
 import models
@@ -15,6 +16,12 @@ from database import engine, Base, get_db
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="AgriLink API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Folder for listing photos, 
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads",StaticFiles(directory="uploads"),  name="uploads")

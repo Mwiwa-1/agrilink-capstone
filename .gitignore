@@ -6,3 +6,6 @@ backend/agrilink.db-shm
 backend/agrilink.db-wal 
 backend/venv/ 
 backend/__pycache__/ 
+.env
+.env.example
+create_admin.py
