@@ -6,6 +6,7 @@ Group Members
 •	NAKIRANDA HAFISWA-241-22302-7161
     EBBA ALI :241-22302-7221
 Project Idea
+
 AgriLink is a mobile marketplace connecting farmers in Uganda directly with buyers. Farmers list produce with photos and prices; buyers search and place orders; farmers accept or reject orders; admins manage products, users, and advisory articles.
 Features
 •	User registration and login (Farmer, Buyer, Admin)
@@ -41,5 +42,6 @@ Copy .env.example to .env and set SECRET_KEY.
 
 Team Contribution
 •	Backend,(MWIWA YUSUF) database,(MWIWA YUSUF,NALULE AISHA) authentication, and integration: Mwiwa Yusuf
-•	UI testing, documentation, and review: [NAKIRANDA HAFISWA,EBBA ALI,NALULE AISHA]
+•	UI testing, documentation, and review: [NAKIRANDA HAFISWA,EBBA ALI,NALULE AISHA],frontend:Nalule Aisha
+
 
